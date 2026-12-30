@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Douʿas Authentiques</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --border: #334155;
+      --fav: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #06281e;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .icon-btn.fav-active {
+      color: var(--fav);
+      border-color: var(--fav);
+    }
+
+    .arabic {
+      font-size: 1.45rem;
+      line-height: 2;
+      text-align: right;
+      direction: rtl;
+      font-family: "Amiri", "Traditional Arabic", "Segoe UI", serif;
+      color: #fff;
+    }
+
+    .phonetique {
+      font-style: italic;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .francais {
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .source {
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #06281e;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Douʿas Authentiques</h1>
+    <p id="counter">10 invocations</p>
+  </header>
+
+  <div class="controls">
+    <div class="search-row">
+      <input type="text" id="search" placeholder="Rechercher (mot, phonétique, français)..." />
+      <button class="btn btn-accent" id="randomBtn" title="Afficher une douʿa au hasard">🎲 Hasard</button>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="toast" id="toast">Copié !</div>
+
+  <script>
+    const DUAAS = [
+      {
+        id: 1,
+        categorie: "Bien ici-bas et dans l'au-delà",
+        arabe: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        phonetique: "Rabbanā ātinā fī d-dunyā ḥasanatan wa fī l-ākhirati ḥasanatan wa qinā ʿadhāba n-nār.",
+        francais: "Seigneur ! Accorde-nous une belle part ici-bas, et une belle part dans l’au-delà, et protège-nous du châtiment du Feu.",
+        source: "Coran 2:201"
+      },
+      {
+        id: 2,
+        categorie: "Pardon et bien-être",
+        arabe: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+        phonetique: "Allāhumma innī as’aluka l-ʿafwa wa l-ʿāfiyata fī d-dunyā wa l-ākhira.",
+        francais: "Ô Allah, je Te demande le pardon et le bien-être (la préservation) ici-bas et dans l’au-delà.",
+        source: "Rapporté par Muslim et Ibn Mâjah"
+      },
+      {
+        id: 3,
+        categorie: "Guidance et piété",
+        arabe: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+        phonetique: "Allāhumma innī as’aluka l-hudā wa t-tuqā wa l-ʿafāfa wa l-ghinā.",
+        francais: "Ô Allah, je Te demande la guidée, la piété, la pudeur et le contentement du cœur.",
+        source: "Rapporté par Muslim"
+      },
+      {
+        id: 4,
+        categorie: "Facilité",
+        arabe: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي يَفْقَهُوا قَوْلِي",
+        phonetique: "Rabbi shraḥ lī ṣadrī, wa yassir lī amrī, wa ḥlul ʿuqdatan min lisānī, yafqahū qawlī.",
+        francais: "Seigneur, ouvre-moi ma poitrine, facilite-moi ma tâche, et dénoue un nœud de ma langue afin qu’ils comprennent mes paroles.",
+        source: "Coran 20:25-28"
+      },
+      {
+        id: 5,
+        categorie: "Pardon et repentir",
+        arabe: "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الْغَفُورُ",
+        phonetique: "Rabbi ghfir lī wa tub ʿalayya innaka anta t-tawwābu l-ghafūr.",
+        francais: "Seigneur, pardonne-moi et accepte mon repentir, car c’est Toi qui accueilles sans cesse le repentir, Celui qui pardonne beaucoup.",
+        source: "Rapporté par Abû Dâwûd et at-Tirmidhî"
+      },
+      {
+        id: 6,
+        categorie: "Sérénité",
+        arabe: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        phonetique: "Ḥasbunā Allāhu wa niʿma l-wakīl.",
+        francais: "Allah nous suffit, et Il est le meilleur Garant.",
+        source: "Coran 3:173"
+      },
+      {
+        id: 7,
+        categorie: "Protection",
+        arabe: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+        phonetique: "Aʿūdhu bi-kalimāti Allāhi t-tāmmāti min sharri mā khalaq.",
+        francais: "Je cherche refuge auprès des paroles parfaites d’Allah contre le mal de ce qu’Il a créé.",
+        source: "Rapporté par Muslim"
+      },
+      {
+        id: 8,
+        categorie: "Science et réussite",
+        arabe: "رَبِّ زِدْنِي عِلْمًا",
+        phonetique: "Rabbi zidnī ʿilman.",
+        francais: "Seigneur, accrois ma science.",
+        source: "Coran 20:114"
+      },
+      {
+        id: 9,
+        categorie: "Parents",
+        arabe: "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+        phonetique: "Rabbi rḥamhumā kamā rabbayānī ṣaghīrā.",
+        francais: "Seigneur, fais-leur miséricorde à tous deux comme ils m’ont élevé tout petit.",
+        source: "Coran 17:24"
+      },
+      {
+        id: 10,
+        categorie: "Protection contre les soucis",
+        arabe: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+        phonetique: "Allāhumma innī aʿūdhu bika mina l-hammi wa l-ḥazani, wa l-ʿajzi wa l-kasali, wa l-jubni wa l-bukhli, wa ḍalaʿi d-dayni, wa ghalabati r-rijāl.",
+        francais: "Ô Allah, je cherche refuge auprès de Toi contre l’inquiétude et la tristesse, l’incapacité et la paresse, la lâcheté et l’avarice, le poids de la dette et le fait d’être dominé par les hommes.",
+        source: "Rapporté par al-Bukhârî"
+      }
+    ];
+
+    const FAV_KEY = "duaas_favoris_v1";
+    let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    let activeCategory = "Toutes";
+
+    const listEl = document.getElementById("list");
+    const filtersEl = document.getElementById("filters");
+    const searchEl = document.getElementById("search");
+    const counterEl = document.getElementById("counter");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function toggleFav(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      render();
+    }
+
+    function copyDuaa(d) {
+      const text = `${d.arabe}\n\n${d.phonetique}\n\n« ${d.francais} »\n(${d.source})`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Douʿa copiée !"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Douʿa copiée !");
+      }
+    }
+
+    function renderFilters() {
+      const cats = ["Toutes", "Favoris", ...new Set(DUAAS.map(d => d.categorie))];
+      filtersEl.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (activeCategory === cat ? " active" : "");
+        btn.textContent = cat === "Favoris" ? `★ Favoris (${favorites.length})` : cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          render();
+        };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderCards(items) {
+      listEl.innerHTML = "";
+      counterEl.textContent = `${items.length} invocation${items.length > 1 ? "s" : ""}`;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="empty">Aucune douʿa trouvée.</div>`;
+        return;
+      }
+
+      items.forEach(d => {
+        const isFav = favorites.includes(d.id);
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge">${d.categorie}</span>
+            <div class="actions">
+              <button class="icon-btn ${isFav ? "fav-active" : ""}" data-fav="${d.id}" title="Ajouter aux favoris">
+                ${isFav ? "★" : "☆"}
+              </button>
+              <button class="icon-btn" data-copy="${d.id}" title="Copier">Copier</button>
+            </div>
+          </div>
+          <div class="arabic">${d.arabe}</div>
+          <div class="phonetique">${d.phonetique}</div>
+          <div class="francais">« ${d.francais} »</div>
+          <div class="source">${d.source}</div>
+        `;
+
+        card.querySelector(`[data-fav="${d.id}"]`).onclick = () => toggleFav(d.id);
+        card.querySelector(`[data-copy="${d.id}"]`).onclick = () => copyDuaa(d);
+        listEl.appendChild(card);
+      });
+    }
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = DUAAS.filter(d => {
+        if (activeCategory === "Favoris" && !favorites.includes(d.id)) return false;
+        if (activeCategory !== "Toutes" && activeCategory !== "Favoris" && d.categorie !== activeCategory) return false;
+        if (!q) return true;
+        return (
+          d.categorie.toLowerCase().includes(q) ||
+          d.arabe.includes(q) ||
+          d.phonetique.toLowerCase().includes(q) ||
+          d.francais.toLowerCase().includes(q) ||
+          d.source.toLowerCase().includes(q)
+        );
+      });
+
+      renderFilters();
+      renderCards(filtered);
+    }
+
+    searchEl.addEventListener("input", render);
+
+    document.getElementById("randomBtn").onclick = () => {
+      const d = DUAAS[Math.floor(Math.random() * DUAAS.length)];
+      activeCategory = "Toutes";
+      searchEl.value = "";
+      renderFilters();
+      renderCards([d]);
+    };
+
+    render();
+  </script>
+</body>
+</html>
